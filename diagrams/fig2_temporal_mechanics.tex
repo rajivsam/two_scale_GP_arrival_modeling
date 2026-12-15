@@ -1,0 +1,191 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,positioning,calc,patterns,backgrounds}
+
+\definecolor{slate}{HTML}{616B78}
+\definecolor{slateLight}{HTML}{EEF1F4}
+\definecolor{steel}{HTML}{2B5C8F}
+\definecolor{steelLight}{HTML}{EAF1F7}
+\definecolor{orange}{HTML}{C85A32}
+\definecolor{orangeLight}{HTML}{FBEEE8}
+\definecolor{red}{HTML}{A63A3A}
+\definecolor{redLight}{HTML}{F7EAEA}
+\definecolor{ink}{HTML}{25282B}
+\definecolor{line}{HTML}{7A838D}
+\definecolor{inactive}{HTML}{D9D9D9}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  font=\sffamily,
+  every node/.style={text=ink},
+  arrow/.style={-{Latex[length=2.2mm,width=1.8mm]},draw=line,line width=0.9pt},
+  curved/.style={-{Latex[length=2mm,width=1.5mm]},draw=steel,line width=0.85pt},
+]
+
+% Track backgrounds
+\begin{scope}[on background layer]
+  \node[draw=slate!35,fill=slateLight!28,rounded corners=5pt,
+        minimum width=34.2cm,minimum height=5.2cm] at (17.1,-3.0) {};
+  \node[draw=slate!35,fill=steelLight!14,rounded corners=5pt,
+        minimum width=34.2cm,minimum height=5.4cm] at (17.1,-8.7) {};
+  \node[draw=slate!35,fill=slateLight!28,rounded corners=5pt,
+        minimum width=34.2cm,minimum height=6.2cm] at (17.1,-14.7) {};
+\end{scope}
+
+% Track titles
+\node[anchor=north west,text=slate,font=\bfseries\sffamily\small] at (0.8,-0.65)
+  {Track 1 --- Rolling Macro-Horizon \& Stateless Advancement};
+\node[anchor=north west,text=slate,font=\bfseries\sffamily\small] at (0.8,-6.22)
+  {Track 2 --- Blocked-Day Cross-Validation \& Complete-Day Bootstrap};
+\node[anchor=north west,text=slate,font=\bfseries\sffamily\small] at (0.8,-11.95)
+  {Track 3 --- Within-Day Micro-Windows \& Daily Lag Reset};
+
+% ============================================================================
+% TRACK 1: rolling origins
+% ============================================================================
+\node[anchor=west,font=\bfseries\small] at (1.0,-2.1) {Origin $r$: $b_r$};
+\foreach \i in {0,...,4} {
+  \node[draw=steel,fill=steelLight,minimum width=1.18cm,minimum height=1.18cm,
+        align=center,font=\scriptsize] (rtrain\i) at (3.0+1.18*\i,-2.45)
+    {$d_{\i+1}$};
+}
+\node[draw=orange,fill=orangeLight,minimum width=1.18cm,minimum height=1.18cm,
+      align=center,font=\scriptsize] (rtarget) at (9.38,-2.45) {Target\\day};
+\draw[draw=slate,line width=1.0pt] ($(rtrain0.north west)+(0,0.12)$) -- ($(rtarget.north east)+(0,0.12)$);
+\draw[draw=slate,line width=1.0pt] ($(rtrain0.north west)+(0,0.12)$) -- ($(rtrain0.north west)+(0,0.32)$);
+\draw[draw=slate,line width=1.0pt] ($(rtarget.north east)+(0,0.12)$) -- ($(rtarget.north east)+(0,0.32)$);
+\node[text=slate,font=\scriptsize\bfseries,anchor=south] at (6.2,-1.58)
+  {Training Pool $B_{H,r}$ ($H$ complete days)};
+\node[text=orange,font=\scriptsize\bfseries,align=center] at (9.38,-3.55)
+  {$b_r+H$\\Target forecast day};
+
+\node[anchor=west,font=\bfseries\small] at (15.2,-2.1) {Origin $r+1$: $b_{r+1}=b_r+s_R$};
+\foreach \i in {0,...,4} {
+  \node[draw=steel,fill=steelLight,minimum width=1.18cm,minimum height=1.18cm,
+        align=center,font=\scriptsize] (strain\i) at (18.2+1.18*\i,-2.45)
+    {$d_{\i+2}$};
+}
+\node[draw=orange,fill=orangeLight,minimum width=1.18cm,minimum height=1.18cm,
+      align=center,font=\scriptsize] (starget) at (24.58,-2.45) {Target\\day};
+\draw[draw=slate,line width=1.0pt] ($(strain0.north west)+(0,0.12)$) -- ($(starget.north east)+(0,0.12)$);
+\draw[draw=slate,line width=1.0pt] ($(strain0.north west)+(0,0.12)$) -- ($(strain0.north west)+(0,0.32)$);
+\draw[draw=slate,line width=1.0pt] ($(starget.north east)+(0,0.12)$) -- ($(starget.north east)+(0,0.32)$);
+\node[text=slate,font=\scriptsize\bfseries,anchor=south] at (21.4,-1.58)
+  {$B_{H,r+1}$ shifted by $s_R=1$ day};
+\node[text=orange,font=\scriptsize\bfseries,align=center] at (24.58,-3.55)
+  {$b_{r+1}+H$\\Target forecast day};
+
+% Stateless reset annotation
+\draw[arrow,draw=red] (10.25,-2.45) -- (14.05,-2.45);
+\draw[red,line width=1.5pt] (12.02,-2.0) -- (12.02,-2.9);
+\draw[red,line width=1.5pt] (11.84,-2.24) -- (12.20,-2.66);
+\draw[red,line width=1.5pt] (11.84,-2.66) -- (12.20,-2.24);
+\node[draw=red!20,fill=redLight,rounded corners=2pt,text width=4.5cm,align=center,
+      font=\scriptsize,inner sep=3pt] at (12.15,-4.35)
+  {\textbf{Stateless Reset}\;--- no $H^*$, $W^*$, $p^*$, GP kernel,\\or dispersion carried forward};
+
+% ============================================================================
+% TRACK 2: blocked-day CV
+% ============================================================================
+\foreach \i in {0,...,6} {
+  \pgfmathsetmacro{\x}{3.4+1.85*\i}
+  \ifnum\i=3
+    \node[draw=orange,fill=orangeLight,minimum width=1.55cm,minimum height=2.75cm,
+          align=center,font=\scriptsize] (cv\i) at (\x,-8.95)
+      {Held-out\\fold\\$d=\i+1$};
+  \else
+    \ifnum\i=5
+      \node[draw=orange,fill=orangeLight,minimum width=1.55cm,minimum height=2.75cm,
+            align=center,font=\scriptsize] (cv\i) at (\x,-8.95)
+        {Held-out\\fold\\$d=\i+1$};
+    \else
+      \node[draw=steel,fill=steelLight,minimum width=1.55cm,minimum height=2.75cm,
+            align=center,font=\scriptsize] (cv\i) at (\x,-8.95)
+        {Training\\fold\\$d=\i+1$};
+    \fi
+  \fi
+}
+\draw[draw=slate,line width=1.0pt] ($(cv0.north west)+(0,0.15)$) -- ($(cv6.north east)+(0,0.15)$);
+\draw[draw=slate,line width=1.0pt] ($(cv0.north west)+(0,0.15)$) -- ($(cv0.north west)+(0,0.35)$);
+\draw[draw=slate,line width=1.0pt] ($(cv6.north east)+(0,0.15)$) -- ($(cv6.north east)+(0,0.35)$);
+\node[text=slate,fill=white,inner xsep=5pt,text width=20cm,align=center,
+      font=\scriptsize\bfseries] at (10.3,-7.42)
+  {Blocked-Day CV \& Complete-Day Bootstrap: Hold out/resample entire operational days;\\micro-windows are never randomly split};
+\node[draw=slate,fill=white,rounded corners=2pt,text width=10.2cm,align=center,
+      font=\scriptsize] at (24.8,-7.42)
+  {Bootstrap tuples: $(Y_{d,k},\widehat\mu_{d,k},\widehat f_{d,k},\widehat\sigma_{f,d,k}^{2})$\\
+   $\alpha_{b,\mathrm{raw}}\rightarrow\alpha_b=\max(0,\alpha_{b,\mathrm{raw}})$;\\
+   positive fraction $<0.05$ $\rightarrow$ reclassify branch as Poisson $(\widehat\alpha=0)$};
+
+% Red daily reset separators
+\foreach \i in {1,...,6} {
+  \pgfmathsetmacro{\x}{2.525+1.85*\i}
+  \draw[red,line width=0.8pt] (\x,-7.75) -- (\x,-10.25);
+}
+
+% ============================================================================
+% TRACK 3: two-day zoom
+% ============================================================================
+\node[anchor=west,font=\bfseries\scriptsize] at (1.0,-13.15) {Calendar day $d-1$};
+\node[anchor=west,font=\bfseries\scriptsize] at (18.0,-13.15) {Calendar day $d$};
+
+% Day d-1: inactive start, active window, inactive end
+\node[draw=slate,fill=inactive,pattern=north east lines,pattern color=slate!45,
+      minimum width=3.8cm,minimum height=1.55cm,align=center,font=\scriptsize] (leftoff1)
+      at (3.9,-14.55) {Inactive Period\\$[00{:}00,a_0)$};
+\node[draw=steel,fill=steelLight,minimum width=7.2cm,minimum height=1.55cm,
+      align=center,font=\scriptsize] (leftactive) at (9.0,-14.55) {};
+\node[draw=slate,fill=inactive,pattern=north east lines,pattern color=slate!45,
+      minimum width=3.8cm,minimum height=1.55cm,align=center,font=\scriptsize] (leftoff2)
+      at (14.0,-14.55) {Inactive Period\\$[a_1,24{:}00)$};
+\foreach \i in {0,1,2} {
+  \pgfmathsetmacro{\x}{7.0+2.0*\i}
+  \draw[steel,line width=0.8pt] (\x,-13.775) rectangle +(1.0,1.55);
+  \node[text=steel,font=\scriptsize\bfseries] at (\x+0.5,-14.55) {$k=\i$};
+}
+
+% Hard reset at boundary
+\draw[red,line width=2.2pt] (16.25,-12.45) -- (16.25,-16.15);
+\node[fill=redLight,draw=red,rounded corners=2pt,text=red,font=\scriptsize\bfseries,
+      align=center,text width=3.1cm,inner sep=3pt] at (16.25,-16.45)
+  {Hard Daily Reset ($a_0$)};
+
+% Day d: inactive start, active window, inactive end
+\node[draw=slate,fill=inactive,pattern=north east lines,pattern color=slate!45,
+      minimum width=3.8cm,minimum height=1.55cm,align=center,font=\scriptsize] (rightoff1)
+      at (19.25,-14.55) {Inactive Period\\$[00{:}00,a_0)$};
+\node[draw=steel,fill=steelLight,minimum width=8.4cm,minimum height=1.55cm,
+      align=center,font=\scriptsize] (rightactive) at (25.35,-14.55) {};
+\node[draw=slate,fill=inactive,pattern=north east lines,pattern color=slate!45,
+      minimum width=3.8cm,minimum height=1.55cm,align=center,font=\scriptsize] (rightoff2)
+      at (31.35,-14.55) {Inactive Period\\$[a_1,24{:}00)$};
+\foreach \i in {0,1,2} {
+  \pgfmathsetmacro{\x}{21.75+2.0*\i}
+  \draw[steel,line width=0.8pt] (\x,-13.775) rectangle +(1.55,1.55);
+  \node[text=steel,font=\scriptsize\bfseries] at (\x+0.775,-14.55) {$k=\i$};
+}
+\node[text=slate,font=\scriptsize,align=center] at (25.35,-13.35)
+  {$A=[a_0,a_1)$; micro-windows $W=q\Delta$};
+
+% Lag arrows inside Day d
+\draw[curved] (22.525,-14.1) to[bend left=28] (24.3,-14.1);
+\draw[curved] (24.3,-14.1) to[bend left=28] (26.08,-14.1);
+\node[fill=white,inner sep=1pt,text=steel,font=\scriptsize] at (24.15,-13.72)
+  {$\log(1+Y_{d,k-\ell})$};
+
+% Crossed-out attempted cross-day arrow
+\draw[red,line width=1.1pt,-{Latex[length=2mm,width=1.5mm]}]
+  (14.15,-15.75) to[bend right=38] (21.75,-15.75);
+\draw[red,line width=1.5pt] (17.55,-15.32) -- (18.05,-16.18);
+\draw[red,line width=1.5pt] (17.55,-16.18) -- (18.05,-15.32);
+\node[draw=red!25,fill=redLight,rounded corners=2pt,text=red,font=\scriptsize,
+      text width=8.1cm,align=center,inner sep=3pt] at (18.0,-17.15)
+  {\textbf{No cross-day lags}; lag-availability indicators reset at $k=0$\\(inactive gap is omitted, not modeled as zeros)};
+
+% Shared active-window labels
+\node[text=slate,font=\scriptsize] at (9.0,-16.05) {$A=[a_0,a_1)$, $k=0,1,\ldots,K_A/q-1$};
+
+\end{tikzpicture}
+\end{document}

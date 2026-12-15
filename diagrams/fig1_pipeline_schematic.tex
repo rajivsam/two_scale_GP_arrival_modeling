@@ -1,0 +1,149 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds}
+
+\definecolor{slate}{HTML}{616B78}
+\definecolor{slateLight}{HTML}{EEF1F4}
+\definecolor{steel}{HTML}{2B5C8F}
+\definecolor{steelLight}{HTML}{EAF1F7}
+\definecolor{orange}{HTML}{C85A32}
+\definecolor{orangeLight}{HTML}{FBEEE8}
+\definecolor{red}{HTML}{A63A3A}
+\definecolor{redLight}{HTML}{F7EAEA}
+\definecolor{ink}{HTML}{25282B}
+\definecolor{line}{HTML}{7A838D}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  font=\sffamily,
+  every node/.style={text=ink},
+  box/.style={draw=slate,fill=white,rounded corners=3pt,line width=0.8pt,
+              minimum height=1.15cm,align=center,text width=3.7cm,inner sep=5pt},
+  input/.style={box,fill=slateLight,text width=3.4cm},
+  branch/.style={box,text width=4.0cm},
+  poisson/.style={box,draw=steel,fill=steelLight,text width=4.1cm,
+                  text=steel,line width=1.0pt},
+  nb/.style={box,draw=orange,fill=orangeLight,text width=4.4cm,
+             text=orange,line width=1.0pt},
+  gpone/.style={box,draw=slate,fill=slateLight,text width=4.1cm,
+                line width=1.0pt},
+  reject/.style={box,draw=red,fill=redLight,text width=3.7cm,
+                 text=red,line width=1.0pt},
+  arrow/.style={-{Latex[length=2.2mm,width=1.8mm]},draw=line,line width=0.9pt},
+  brancharrow/.style={-{Latex[length=2.2mm,width=1.8mm]},draw=line,line width=0.75pt},
+]
+
+% Stage zone backgrounds
+\begin{scope}[on background layer]
+  \node[draw=slate!35,fill=slateLight!35,rounded corners=5pt,minimum width=7.2cm,
+        minimum height=16.8cm] (zone1) at (3.7,-8.4) {};
+  \node[draw=slate!35,fill=steelLight!18,rounded corners=5pt,minimum width=18.7cm,
+        minimum height=16.8cm] (zone2) at (17.15,-8.4) {};
+  \node[draw=slate!35,fill=slateLight!35,rounded corners=5pt,minimum width=8.2cm,
+        minimum height=16.8cm] (zone3) at (31.1,-8.4) {};
+\end{scope}
+
+% Stage titles
+\node[anchor=north west,text=slate,font=\bfseries\sffamily\small] at (0.75,-0.25)
+  {Stage 1 --- Recurring Active-Window Localization};
+\node[anchor=north,text=slate,font=\bfseries\sffamily\small] at (17.15,-0.25)
+  {Stage 2 --- Stateless Rolling Selection Loop};
+\node[anchor=north east,text=slate,font=\bfseries\sffamily\small] at (34.7,-0.25)
+  {Stage 3 --- Prequential Forecast};
+
+% Stage 1 nodes
+\node[input] (n1a) at (3.7,-2.7)
+  {\textbf{Node 1A: Input}\\[2pt]Raw Timestamp Stream $T$\\[2pt]\small Base grid $\Delta$; half-open $[a,b)$};
+\node[input] (n1b) at (3.7,-7.0)
+  {\textbf{Node 1B: Screen}\\[2pt]Slot Support \& Zero Screen\\[2pt]\small $\pi_j^+ \ge 0.80$, $z_A \le 0.10$};
+\node[input] (n1c) at (3.7,-11.7)
+  {\textbf{Node 1C: Output}\\[2pt]Approved Active Window\\[2pt]$A=[a_0,a_1)$\\[2pt]\small Off-hour events pruned \& audited;\\daily reset at $a_0$};
+
+\draw[arrow] (n1a) -- (n1b);
+\draw[arrow] (n1b) -- (n1c);
+
+% Stage 2 candidate loop dashed enclosure
+\node[draw=slate,dashed,dash pattern=on 4pt off 2pt,rounded corners=4pt,
+      fill=white,minimum width=17.4cm,minimum height=15.4cm,
+      anchor=north west] (loop) at (8.45,-1.35) {};
+\node[anchor=north,text=slate,fill=white,inner xsep=4pt,text width=16.2cm,align=center,
+      font=\bfseries\itshape\small] at (17.15,-1.55)
+  {Evaluate all candidate pairs $(H,W)\in\mathcal{H}\times\mathcal{W}$ independently\\[-1pt]
+   at origin $b_r$ (no state carried from $b_{r-1}$)};
+
+% Stage 2 nodes
+\node[branch] (n2a) at (12.1,-4.2)
+  {\textbf{Node 2A: Pre-Fit Gates}\\[2pt]\small Boundary completeness, $\bar{C}_{H,r}\ge5$,\\$z_{H,r}\le0.10$, coverage $n\ge30$};
+\node[branch,text width=4.4cm] (n2b) at (12.1,-7.8)
+  {\textbf{Node 2B: Stratified Fano Screen}\\[2pt]\scriptsize $F_{\mathrm{cond}}=\frac{1}{K_W(H-1)}\sum_k \frac{\sum_d(Y_{d,k}-\bar Y_{\cdot,k})^2}{\bar Y_{\cdot,k}}$};
+
+\node[gpone] (underfano) at (12.1,-11.8)
+  {Underdispersed ($F<L_F$)\\$\rightarrow$ Flag GP$_1$ after GP fit};
+
+\node[branch] (n2c) at (17.9,-7.8)
+  {\textbf{Node 2C: Additive GP \& Markov Fit}\\[2pt]\small GPy Poisson-Laplace, log link\\$k_{\mathrm{intra}}+k_{\mathrm{trend}}+k_{\mathrm{dow}}+k_{\mathrm{ar}}$\\blocked-day CV for $p^*$};
+
+\node[draw=slate,fill=white,diamond,aspect=2.4,line width=0.9pt,
+      minimum width=3.7cm,minimum height=2.1cm,text width=3.8cm,align=center] (n2d)
+      at (22.8,-10.4)
+  {\textbf{Node 2D}\\Held-Out Pearson\\Dispersion $\widehat\phi_P$};
+
+\node[poisson] (poisson) at (19.8,-13.9)
+  {\textbf{Equidispersed}\\$\rightarrow$ \textbf{Poisson Branch}\\$\widehat V_{\mathrm{Poisson}}$};
+
+\node[nb] (nb) at (24.7,-13.9)
+  {\textbf{Overdispersed}\\Estimate $\widehat\alpha$ from held-out\\complete-day tuples $\alpha_b=\max(0,\alpha_{b,\mathrm{raw}})$\\if positive fraction $<0.05$ $\rightarrow$ Poisson\\else $\rightarrow$ \textbf{Negative Binomial Branch}};
+
+\node[gpone] (gpone) at (15.2,-14.7)
+  {\textbf{Underdispersed}\\Held-out $\widehat\phi_P<L_F$\\$\rightarrow$ \textbf{Generalized Poisson GP$_1$}};
+
+% Underdispersion now routes to GP1 rather than a rejection branch.
+
+\node[branch,text width=5.2cm] (n2e) at (23.1,-16.8)
+  {\textbf{Node 2E: 1-SE Selection Rule}\\[2pt]Minimum base-grid LogS\\narrowest valid $W^*$; shortest supporting $H^*$};
+\node[reject,text width=3.8cm] (empty) at (17.0,-16.8)
+  {If empty\\$\rightarrow$ `no\_reliable\_pair`};
+
+% Stage 2 arrows
+\draw[arrow] (n1c.east) -- ++(0.5,0) |- (n2a.west);
+\draw[arrow] (n2a) -- (n2b);
+\draw[brancharrow] (n2b) -- (underfano);
+\node[fill=white,inner sep=1pt,text=red,font=\scriptsize] at (12.1,-9.65) {$F<L_F$};
+\draw[brancharrow] (n2b.east) -- (n2c.west);
+\node[fill=white,inner sep=1pt,text=slate,font=\scriptsize] at (15.0,-7.43) {Equi. or over.};
+\draw[arrow] (n2c) -- (n2d);
+\draw[brancharrow] (n2d) |- (gpone.north);
+\draw[brancharrow] (n2d) |- (poisson.north);
+\draw[brancharrow] (n2d) |- (nb.north);
+\node[fill=white,inner sep=1pt,text=red,font=\scriptsize] at (19.0,-12.15) {Under.};
+\node[fill=white,inner sep=1pt,text=steel,font=\scriptsize] at (20.0,-11.65) {Equi.};
+\node[fill=white,inner sep=1pt,text=orange,font=\scriptsize] at (24.2,-11.65) {Over.};
+\draw[arrow] (poisson.south) -- ++(0,-0.7) -| ([xshift=-0.8cm]n2e.north);
+\draw[arrow] (gpone.south) -- ++(0,-0.7) -| ([xshift=-1.7cm]n2e.north);
+\draw[arrow] (nb.south) -- ++(0,-0.7) -| ([xshift=0.8cm]n2e.north);
+\draw[brancharrow] (n2e) -- (empty);
+
+% Stage 3 nodes
+\node[branch,text width=5.2cm,minimum height=5.0cm] (n3a) at (31.1,-7.0)
+  {\textbf{Node 3A: Monte Carlo Engine}\\[3pt]
+   Vectorized Monte Carlo Draws\\($m=1,\ldots,M$)\\[5pt]
+   $f_i^{(m)}\sim\mathcal N(\hat f_i,\hat\sigma_{f,i}^{2})$\\[2pt]
+   $\mu_i^{(m)}=\exp(f_i^{(m)})$\\[2pt]
+   $Y_i^{(m)}\sim\operatorname{Poisson}(\mu_i^{(m)})$\\[1pt]
+   \textcolor{steel}{\textbf{[Blue: Poisson]}} \quad
+   \textcolor{orange}{\textbf{[Orange: NB]}} \\
+   $Y_i^{(m)}\sim\operatorname{NB}(\mu_i^{(m)},\hat r)$ \quad
+   \textbf{or } $Y_i^{(m)}\sim\operatorname{GP}_1(\mu_i^{(m)},\hat\lambda)$};
+
+\node[branch,text width=5.2cm,minimum height=4.0cm] (n3b) at (31.1,-13.4)
+  {\textbf{Node 3B: Scoring \& Diagnostics}\\[3pt]
+   Base-Grid Redistribution ($\Delta$)\\\& Evaluation\\[3pt]
+   Empirical PMF/CDF $\rightarrow$\\Log Score, Energy Score,\\Randomized PIT, 50\%/90\% Coverage};
+
+\draw[arrow] (n2e.east) -- ++(0.9,0) |- (n3a.west);
+\draw[arrow] (n3a) -- (n3b);
+
+\end{tikzpicture}
+\end{document}
